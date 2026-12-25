@@ -10,6 +10,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.scheduler.BukkitRunnable;
 
@@ -94,11 +95,16 @@ public class IconMenuController
 
             new BukkitRunnable() {
                 public void run() {
-                    if (((IconMenu) menu.get(event.getPlayer())).getInventories().contains(event.getPlayer().getOpenInventory())) {
+                    if (menu.containsKey(event.getPlayer()) && ((IconMenu) menu.get(event.getPlayer())).getInventories().contains(event.getPlayer().getOpenInventory())) {
                         IconMenuController.this.destroy((Player) event.getPlayer());
                     }
                 }
             }.runTaskLater(SkyWarsReloaded.get(), 5L);
         }
+    }
+
+    @EventHandler
+    public void onPlayerQuit(PlayerQuitEvent event) {
+        destroy(event.getPlayer());
     }
 }

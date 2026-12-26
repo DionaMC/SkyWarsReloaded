@@ -740,15 +740,14 @@ public class MatchManager {
         if (SkyWarsReloaded.get().isEnabled() && !gameMap.getMatchState().equals(MatchState.OFFLINE)) {
             // Save all player stats
             for (final Player player : gameMap.getAllPlayers()) {
+                final PlayerStat toSave = PlayerStat.getPlayerStats(player.getUniqueId());
+                if (toSave == null) continue;
                 new BukkitRunnable() {
                     public void run() {
-                        String uuidStr = player.getUniqueId().toString();
-                        PlayerStat toSave = PlayerStat.getPlayerStats(uuidStr);
-                        if (toSave != null) {
-                            toSave.saveStats();
+                        toSave.saveStats(() -> {
                             // If player is no longer online, delete cache
-                            if (!player.isOnline()) PlayerStat.removePlayer(uuidStr);
-                        }
+                            if (!player.isOnline()) PlayerStat.removePlayer(toSave.getId());
+                        });
                     }
                 }.runTaskAsynchronously(SkyWarsReloaded.get());
             }
